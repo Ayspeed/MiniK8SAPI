@@ -20,7 +20,7 @@ build:
 
 deploy:
   stage: deploy
-  image: lachlanevenson/k8s-kubectl:v1.28.0
+  image: registry.gitlab.com/bc-devops/minik8sapi/kubectl:1.28
   script:
     - echo "$KUBE_CONFIG" > kubeconfig
     - export KUBECONFIG=$PWD/kubeconfig
