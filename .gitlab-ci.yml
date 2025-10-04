@@ -3,9 +3,10 @@ stages:
   - deploy
 
 variables:
-  IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+  APP_IMAGE: $CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHORT_SHA
+  KUBECTL_IMAGE: $CI_REGISTRY_IMAGE/kubectl:1.28
 
-build:
+build-app:
   stage: build
   image: docker:24.0.5
   services:
@@ -13,17 +14,31 @@ build:
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
   script:
-    - docker build -t $IMAGE .
-    - docker push $IMAGE
+    - docker build -t $APP_IMAGE -f app/Dockerfile app/
+    - docker push $APP_IMAGE
+  only:
+    - main
+
+# my image
+build-kubectl:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -t $KUBECTL_IMAGE -f kubectl-image/Dockerfile kubectl-image/
+    - docker push $KUBECTL_IMAGE
   only:
     - main
 
 deploy:
   stage: deploy
-  image: registry.gitlab.com/bc-devops/minik8sapi/kubectl:1.28
+  image: $KUBECTL_IMAGE
   script:
     - echo "$KUBE_CONFIG" > kubeconfig
     - export KUBECONFIG=$PWD/kubeconfig
-    - kubectl set image deployment/myapp-deployment myapp=$IMAGE
+    - kubectl set image deployment/myapp-deployment myapp=$APP_IMAGE
   only:
     - main
