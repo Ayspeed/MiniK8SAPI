@@ -9,5 +9,4 @@ RUN curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubec
     && chmod +x kubectl \
     && mv kubectl /usr/local/bin/
 
-ENTRYPOINT ["kubectl"]
-CMD ["version", "--client"]
+CMD ["bash"]
