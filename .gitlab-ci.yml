@@ -20,7 +20,7 @@ build:
 
 deploy:
   stage: deploy
-  image: k8s.gcr.io/kubectl:v1.28.0
+  image: lachlanevenson/k8s-kubectl:v1.28.0
   script:
     - echo "$KUBE_CONFIG" > kubeconfig
     - export KUBECONFIG=$PWD/kubeconfig
